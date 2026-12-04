@@ -21,11 +21,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: proj
         run: |
           set +e
-          gradle assembleDebug --no-daemon --stacktrace > build.log 2>&1
+          gradle assembleRelease --no-daemon --stacktrace > build.log 2>&1
           code=$?
           tail -n 5 build.log
           exit $code
@@ -38,10 +38,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: campus-calendar-apk-v${{ github.run_number }}
-          path: proj/app/build/outputs/apk/debug/app-debug.apk
+          path: proj/app/build/outputs/apk/release/app-release.apk
       - name: Push APK to apk-latest branch
         run: |
-          cp proj/app/build/outputs/apk/debug/app-debug.apk /tmp/StudentCalendar.apk
+          cp proj/app/build/outputs/apk/release/app-release.apk /tmp/StudentCalendar.apk
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git checkout --orphan apk-latest
