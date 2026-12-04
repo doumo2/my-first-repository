@@ -1,0 +1,39 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project
+        run: |
+          mkdir -p proj
+          unzip -q -o project.zip -d proj
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build debug APK
+        working-directory: proj
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon --stacktrace > build.log 2>&1
+          code=$?
+          tail -n 5 build.log
+          exit $code
+      - name: Show compile errors
+        if: failure()
+        working-directory: proj
+        run: |
+          echo "=========== ここにエラー行だけ出ます ==========="
+          grep -E "^e: |error:|What went wrong" -A2 build.log | head -n 80
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campus-calendar-apk-v${{ github.run_number }}
+          path: proj/app/build/outputs/apk/debug/app-debug.apk
