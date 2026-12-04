@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,3 +39,14 @@ jobs:
         with:
           name: campus-calendar-apk-v${{ github.run_number }}
           path: proj/app/build/outputs/apk/debug/app-debug.apk
+      - name: Push APK to apk-latest branch
+        run: |
+          cp proj/app/build/outputs/apk/debug/app-debug.apk /tmp/StudentCalendar.apk
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan apk-latest
+          git rm -rf . -q
+          cp /tmp/StudentCalendar.apk .
+          git add StudentCalendar.apk
+          git commit -qm "APK build ${{ github.run_number }}"
+          git push -f origin apk-latest
